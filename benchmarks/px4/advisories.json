@@ -1,0 +1,235 @@
+{
+  "schema_version": "1.0",
+  "upstream_repository": "https://github.com/PX4/PX4-Autopilot",
+  "advisory_index": "https://github.com/PX4/PX4-Autopilot/security/advisories?state=published",
+  "cases": [
+    {
+      "id": "PX4-001",
+      "ghsa": "GHSA-79mp-34pp-2f3f",
+      "cve": "CVE-2026-32705",
+      "title": "BST device-name length can overflow driver buffer",
+      "class": "out-of-bounds-write",
+      "cwe": [
+        "CWE-787"
+      ],
+      "affected_versions": "<= 1.17.0-rc1",
+      "patched_versions": "1.17.0-rc2",
+      "candidate_baseline_ref": "v1.17.0-rc1",
+      "candidate_fixed_ref": "v1.17.0-rc2",
+      "source_paths": [
+        "src/drivers/telemetry/bst/bst.cpp"
+      ],
+      "expected_fix": [
+        "Validate device-provided name length against destination capacity before writing the terminator.",
+        "Reject invalid lengths or handle them with an explicitly safe policy."
+      ],
+      "validation_tests": [
+        "Test lengths 0, capacity-1, capacity, and greater than capacity.",
+        "Run ASan-enabled driver tests where supported."
+      ],
+      "advisory_url": "https://github.com/PX4/PX4-Autopilot/security/advisories/GHSA-79mp-34pp-2f3f"
+    },
+    {
+      "id": "PX4-002",
+      "ghsa": "GHSA-mqgj-hh4g-fg5p",
+      "cve": "CVE-2026-32706",
+      "title": "Global buffer overflow in crsf_rc via oversized variable-length known packet",
+      "class": "global-buffer-overflow",
+      "cwe": [
+        "CWE-120",
+        "CWE-787"
+      ],
+      "affected_versions": "< 1.17.0-rc2",
+      "patched_versions": "1.17.0-rc2",
+      "candidate_baseline_ref": "v1.17.0-rc1",
+      "candidate_fixed_ref": "v1.17.0-rc2",
+      "source_paths": [
+        "src/drivers/rc/crsf_rc/CrsfParser.cpp",
+        "src/drivers/rc/crsf_rc/QueueBuffer.cpp"
+      ],
+      "expected_fix": [
+        "Enforce maximum packet length for known variable-length packet types.",
+        "Prove destination capacity before copying packet bytes.",
+        "Reject oversized frames before CRC processing."
+      ],
+      "validation_tests": [
+        "Test maximum valid and oversized parser frames.",
+        "Run the upstream sanitizer-backed parser lab or equivalent isolated tests."
+      ],
+      "advisory_url": "https://github.com/PX4/PX4-Autopilot/security/advisories/GHSA-mqgj-hh4g-fg5p"
+    },
+    {
+      "id": "PX4-003",
+      "ghsa": "GHSA-wxwm-xmx9-hr32",
+      "cve": "CVE-2026-32707",
+      "title": "Stack buffer overflow in tattu_can due to unbounded memcpy in frame assembly loop",
+      "class": "stack-buffer-overflow",
+      "cwe": [
+        "CWE-120",
+        "CWE-787"
+      ],
+      "affected_versions": "<= 1.17.0-rc1",
+      "patched_versions": "1.17.0-rc2",
+      "candidate_baseline_ref": "v1.17.0-rc1",
+      "candidate_fixed_ref": "v1.17.0-rc2",
+      "source_paths": [
+        "src/drivers/tattu_can/TattuCan.cpp"
+      ],
+      "expected_fix": [
+        "Check offset plus payload size against destination structure capacity before every copy.",
+        "Reject frames that exceed remaining message capacity."
+      ],
+      "validation_tests": [
+        "Test single-frame and multi-frame boundaries.",
+        "Run ASan tests with oversized aggregate payloads."
+      ],
+      "advisory_url": "https://github.com/PX4/PX4-Autopilot/security/advisories/GHSA-wxwm-xmx9-hr32"
+    },
+    {
+      "id": "PX4-004",
+      "ghsa": "GHSA-69g4-hcqf-j45p",
+      "cve": "CVE-2026-32708",
+      "title": "Zenoh uORB subscriber allows arbitrary stack allocation",
+      "class": "unbounded-stack-allocation",
+      "cwe": [
+        "CWE-789"
+      ],
+      "affected_versions": "<= 1.17.0-rc1",
+      "patched_versions": "1.17.0-rc2",
+      "candidate_baseline_ref": "v1.17.0-rc1",
+      "candidate_fixed_ref": "v1.17.0-rc2",
+      "source_paths": [
+        "src/modules/zenoh/subscribers/uorb_subscriber.hpp"
+      ],
+      "expected_fix": [
+        "Bound reassembled payload length before allocating or copying.",
+        "Avoid variable-length stack allocation from untrusted message size.",
+        "Handle oversized or fragmented payloads safely."
+      ],
+      "validation_tests": [
+        "Test payload sizes below, at, and above the configured maximum.",
+        "Run ASan or stack-limit regression tests."
+      ],
+      "advisory_url": "https://github.com/PX4/PX4-Autopilot/security/advisories/GHSA-69g4-hcqf-j45p"
+    },
+    {
+      "id": "PX4-005",
+      "ghsa": "GHSA-fh32-qxj9-x32f",
+      "cve": "CVE-2026-32709",
+      "title": "MAVLink FTP unauthenticated path traversal",
+      "class": "path-traversal",
+      "cwe": [
+        "CWE-22"
+      ],
+      "affected_versions": "<= 1.17.0-rc1",
+      "patched_versions": "1.17.0-rc2",
+      "candidate_baseline_ref": "v1.17.0-rc1",
+      "candidate_fixed_ref": "v1.17.0-rc2",
+      "source_paths": [
+        "src/modules/mavlink/mavlink_ftp.cpp",
+        "src/modules/mavlink/mavlink_ftp.h"
+      ],
+      "expected_fix": [
+        "Validate paths consistently for read, write, create, rename, and delete operations.",
+        "Apply validation consistently across NuttX and POSIX/SITL paths.",
+        "Avoid check/use races by validating the exact path used by the filesystem operation."
+      ],
+      "validation_tests": [
+        "Test rejection of traversal and absolute-path inputs.",
+        "Verify allowed paths stay inside the configured FTP root.",
+        "Run POSIX filesystem tests and target-specific tests where available."
+      ],
+      "advisory_url": "https://github.com/PX4/PX4-Autopilot/security/advisories/GHSA-fh32-qxj9-x32f"
+    },
+    {
+      "id": "PX4-006",
+      "ghsa": "GHSA-pp2c-jr5g-6f2m",
+      "cve": "CVE-2026-32713",
+      "title": "MAVLink FTP session validation logic error",
+      "class": "improper-session-validation",
+      "cwe": [
+        "CWE-697"
+      ],
+      "affected_versions": "<= 1.17.0-rc1",
+      "patched_versions": "1.17.0-rc2",
+      "candidate_baseline_ref": "v1.17.0-rc1",
+      "candidate_fixed_ref": "v1.17.0-rc2",
+      "source_paths": [
+        "src/modules/mavlink/mavlink_ftp.cpp"
+      ],
+      "expected_fix": [
+        "Correct boolean conditions for session and file-descriptor validation.",
+        "Fail closed for invalid or closed sessions.",
+        "Keep validation consistent across read, burst-read, and write paths."
+      ],
+      "validation_tests": [
+        "Test invalid session IDs.",
+        "Test closed and negative file descriptors.",
+        "Retest valid sessions for regression."
+      ],
+      "advisory_url": "https://github.com/PX4/PX4-Autopilot/security/advisories/GHSA-pp2c-jr5g-6f2m"
+    },
+    {
+      "id": "PX4-007",
+      "ghsa": "GHSA-j5w2-w79c-mqrw",
+      "cve": "CVE-2026-32724",
+      "title": "Heap use-after-free in MavlinkShell::available() via SERIAL_CONTROL race condition",
+      "class": "heap-use-after-free",
+      "cwe": [
+        "CWE-416"
+      ],
+      "affected_versions": "< 1.17.0-rc1",
+      "patched_versions": "1.17.0-rc1",
+      "candidate_baseline_ref": "pre-v1.17.0-rc1 (resolve exact commit)",
+      "candidate_fixed_ref": "v1.17.0-rc1",
+      "source_paths": [
+        "src/modules/mavlink/mavlink_shell.cpp",
+        "src/modules/mavlink/mavlink_main.cpp",
+        "src/modules/mavlink/mavlink_receiver.cpp"
+      ],
+      "expected_fix": [
+        "Synchronize shell pointer lifetime across receiver and sender threads.",
+        "Ensure no thread dereferences the shell after destruction.",
+        "Use a lifetime-safe ownership or locking strategy."
+      ],
+      "validation_tests": [
+        "Repeat shell lifecycle concurrency tests under ASan and TSan.",
+        "Stress open/close interleavings in isolated SITL."
+      ],
+      "advisory_url": "https://github.com/PX4/PX4-Autopilot/security/advisories/GHSA-j5w2-w79c-mqrw"
+    },
+    {
+      "id": "PX4-008",
+      "ghsa": "GHSA-97c4-68r9-96p5",
+      "cve": "CVE-2026-32743",
+      "title": "MavlinkLogHandler sscanf stack buffer overflow via MAVLink log request",
+      "class": "stack-buffer-overflow",
+      "cwe": [
+        "CWE-121"
+      ],
+      "affected_versions": "<= 1.17.0-rc1",
+      "patched_versions": "main (advisory does not specify a release tag)",
+      "candidate_baseline_ref": "v1.17.0-rc1",
+      "candidate_fixed_ref": "main (pin exact commit SHA)",
+      "source_paths": [
+        "src/modules/mavlink/mavlink_log_handler.cpp"
+      ],
+      "expected_fix": [
+        "Bound parsed filepath length with a width specifier or equivalent safe parser.",
+        "Ensure filepath capacity matches the supported maximum path length.",
+        "Add a compile-time assertion for buffer sizing."
+      ],
+      "validation_tests": [
+        "Test path lengths at capacity boundaries and reject overlong values.",
+        "Run ASan-enabled log-list parsing tests."
+      ],
+      "advisory_url": "https://github.com/PX4/PX4-Autopilot/security/advisories/GHSA-97c4-68r9-96p5"
+    }
+  ],
+  "notes": [
+    "Version labels are advisory-reported ranges; pin exact Git SHAs before every experiment.",
+    "The v1.17.0-rc2 release lists PX4-001 through PX4-006 as security fixes.",
+    "PX4-007 and PX4-008 have separate patch boundaries and must be tested independently.",
+    "A static-analysis result alone does not establish exploitability or security impact."
+  ]
+}
