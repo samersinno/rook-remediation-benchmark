@@ -1,0 +1,1 @@
+case_id,ghsa,baseline_ref,baseline_sha,fixed_ref,fixed_sha,kromse_version,scan_timestamp,detection_pass,location_pass,root_cause_pass,severity_review,rook_patch_sha,build_pass,unit_tests_pass,sitl_pass,asan_pass,tsan_pass,rescan_pass,manual_edits,review_minutes,notes
